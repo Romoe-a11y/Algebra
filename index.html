@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algebra Exam Progress Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #dde5ef;
+      --teal: #0f9f9a;
+      --teal-dark: #08706f;
+      --green: #42a66b;
+      --blue: #3975d1;
+      --amber: #d59116;
+      --coral: #e76558;
+      --violet: #6d5bd0;
+      --shadow: 0 14px 36px rgba(29, 41, 57, 0.09);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(180deg, #ffffff 0, #f4f8fa 240px), var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+
+    .app-shell {
+      width: min(1260px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 20px 0 38px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 16px 0 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+
+    .brand-mark {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: var(--teal-dark);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 2.08rem); line-height: 1.08; letter-spacing: 0; }
+    .brand p { margin: 5px 0 0; color: var(--muted); font-size: 0.94rem; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+    .btn {
+      min-height: 40px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 14px rgba(23, 32, 51, 0.05);
+      text-decoration: none;
+    }
+
+    .btn.primary { color: #fff; background: var(--teal); border-color: var(--teal); }
+    .btn.danger { color: #a53028; background: #fff7f6; border-color: #f0c1bd; }
+    .btn.small { min-height: 34px; padding: 0 10px; font-size: 0.86rem; box-shadow: none; }
+    .icon { width: 18px; height: 18px; flex: 0 0 auto; }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 250px repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel, .stat-card, .topic-card, .resource-card, .exercise-card, .side-panel, .quick-card {
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .progress-panel {
+      min-height: 176px;
+      padding: 14px;
+      display: grid;
+      place-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .ring {
+      --progress: 0deg;
+      width: 122px;
+      height: 122px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #edf1f7;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #fff 0 58%, transparent 59%),
+        conic-gradient(var(--teal) var(--progress), #edf1f7 0);
+    }
+
+    .ring strong { font-size: 1.85rem; line-height: 1; }
+    .progress-panel p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+
+    .stat-card {
+      min-height: 118px;
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.14;
+    }
+
+    .stat-card h2 {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .stat-card strong { margin-top: 10px; font-size: 2rem; line-height: 1; }
+    .stat-card span { color: var(--muted); font-size: 0.88rem; }
+    .teal { color: var(--teal-dark); }
+    .blue { color: var(--blue); }
+    .amber { color: var(--amber); }
+    .violet { color: var(--violet); }
+
+    .section-heading {
+      margin: 20px 0 10px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-heading h2 { margin: 0; font-size: 1.16rem; }
+    .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .roadmap, .resource-grid, .quick-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .roadmap { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .resource-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .roadmap-step {
+      min-height: 120px;
+      padding: 12px;
+      border-top: 3px solid var(--teal);
+      background: rgba(255, 255, 255, 0.76);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+
+    .roadmap-step span { color: var(--teal-dark); font-size: 0.78rem; font-weight: 900; }
+    .roadmap-step h3 { margin: 6px 0 4px; font-size: 0.94rem; }
+    .roadmap-step p { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+
+    .resource-card, .quick-card { padding: 12px; min-height: 150px; }
+    .resource-card strong, .quick-card h3 { display: block; margin: 0; font-size: 0.92rem; line-height: 1.28; }
+    .resource-card p, .quick-card p { margin: 6px 0 10px; color: var(--muted); font-size: 0.82rem; line-height: 1.42; }
+    .quick-card code { display: inline-block; margin: 2px 2px 2px 0; padding: 2px 5px; border-radius: 4px; background: #f2f6fb; color: #244361; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(150px, 210px) minmax(150px, 210px);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .controls input, .controls select, textarea, .status-select {
+      width: 100%;
+      min-height: 42px;
+      padding: 0 12px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    textarea { min-height: 92px; padding: 10px 12px; resize: vertical; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; }
+
+    .tab {
+      min-height: 34px;
+      padding: 0 10px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .tab.active { color: #fff; background: var(--teal-dark); border-color: var(--teal-dark); }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .topic-list, .exercise-list, .side-stack { display: grid; gap: 10px; }
+    .exercise-list { display: none; }
+    .exercise-list.visible { display: grid; }
+
+    .topic-card {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 150px;
+      gap: 12px;
+      padding: 12px;
+      border-left: 3px solid transparent;
+    }
+
+    .topic-card.practiced { border-left-color: var(--teal); }
+    .topic-card.mastered { border-left-color: var(--green); background: #fbfefc; }
+
+    .chapter-badge {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      color: var(--teal-dark);
+      background: #eff9f8;
+      border: 1px solid #cce9e7;
+      border-radius: 7px;
+      font-weight: 900;
+    }
+
+    .topic-title { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .topic-title h3 { margin: 0; font-size: 0.98rem; }
+    .topic-card p, .exercise-card p { margin: 5px 0 7px; color: var(--muted); font-size: 0.88rem; line-height: 1.42; }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .pill.foundation { color: #315da3; background: #eef4ff; }
+    .pill.practical { color: #08706f; background: #e9f8f6; }
+    .pill.exam { color: #a06300; background: #fff4da; }
+    .pill.advanced { color: #684db7; background: #f2efff; }
+
+    .source { display: block; color: #8292a8; font-size: 0.76rem; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .tag-row code { padding: 2px 6px; border: 1px solid #dce5f0; border-radius: 5px; color: #244361; background: #f7f9fc; font-size: 0.75rem; }
+    details { margin-top: 8px; color: var(--muted); font-size: 0.84rem; }
+    summary { cursor: pointer; color: var(--teal-dark); font-weight: 800; }
+    .lesson { margin-top: 7px; padding: 9px; border-left: 3px solid #bee6e2; background: #f7fbfb; }
+    .lesson ul { margin: 0; padding-left: 18px; line-height: 1.48; }
+    .master-check { margin-top: 7px; color: #32613e; font-weight: 700; }
+    .topic-actions { display: grid; align-content: start; gap: 8px; }
+    .status-select { min-height: 38px; padding: 0 8px; font-size: 0.88rem; }
+    .mini-progress { height: 6px; overflow: hidden; border-radius: 99px; background: #e8eef5; }
+    .mini-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--teal), var(--green)); }
+
+    .exercise-card { padding: 13px; }
+    .exercise-card ol { margin: 7px 0 10px; padding-left: 20px; color: var(--muted); font-size: 0.88rem; line-height: 1.48; }
+
+    .side-panel { padding: 12px; }
+    .side-panel h2 { margin: 0 0 8px; font-size: 0.95rem; }
+    .side-panel ol, .side-panel ul { display: grid; gap: 7px; margin: 0; padding-left: 20px; }
+    .side-panel li { color: var(--muted); font-size: 0.84rem; line-height: 1.4; }
+    .side-panel strong { color: var(--teal-dark); }
+    .note-form { display: grid; gap: 8px; }
+
+    .empty { color: var(--muted); padding: 16px; border: 1px dashed var(--line); border-radius: 8px; background: #fbfcfe; }
+    .hidden { display: none; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: min(340px, calc(100vw - 36px));
+      padding: 10px 13px;
+      color: #fff;
+      background: #172033;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: 180ms ease;
+      z-index: 20;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .progress-panel { grid-row: span 2; }
+      .roadmap, .resource-grid, .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .topbar, .controls, .content-grid { grid-template-columns: 1fr; }
+      .actions { justify-content: flex-start; }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { width: min(100% - 18px, 1260px); padding-top: 12px; }
+      .brand { align-items: flex-start; }
+      .brand-mark { width: 48px; height: 48px; }
+      .dashboard, .roadmap, .resource-grid, .quick-grid { grid-template-columns: 1fr; }
+      .progress-panel { grid-row: auto; }
+      .topic-card { grid-template-columns: 1fr; }
+      .chapter-badge { width: auto; height: 34px; justify-self: start; padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">A</div>
+        <div>
+          <h1>Algebra Exam Progress Tracker</h1>
+          <p>Logic, matrices, linear systems, corrected TD drills, and local exam revision progress.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <input id="importFileInput" type="file" accept="application/json,.json" hidden>
+        <button class="btn" id="importBtn" type="button" title="Import a saved JSON progress file">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21V9m0 0 4 4m-4-4-4 4M5 5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Import
+        </button>
+        <button class="btn" id="exportBtn" type="button" title="Export progress as a JSON file">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Export
+        </button>
+        <button class="btn primary" id="saveWorkBtn" type="button" title="Save a restorable local snapshot">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h10l2 2v16H6zM9 3v6h6V3M9 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Save My Work
+        </button>
+        <button class="btn" id="restoreWorkBtn" type="button" title="Restore the latest saved snapshot">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7v6h6M20 17v-6h-6M5 13a7 7 0 0 0 12 4M19 11A7 7 0 0 0 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Restore Save
+        </button>
+        <button class="btn danger" id="resetBtn" type="button" title="Reset all local progress">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <section class="dashboard" aria-label="Progress summary">
+      <article class="panel progress-panel">
+        <div class="ring" id="progressRing"><strong id="overallPercent">0%</strong></div>
+        <p id="overallText">0 of 0 checkpoints weighted complete</p>
+      </article>
+      <article class="stat-card teal"><h2>Mastered</h2><strong id="masteredCount">0</strong><span>can solve without notes</span></article>
+      <article class="stat-card blue"><h2>Logic</h2><strong id="logicPercent">0%</strong><span>proof and quantifier progress</span></article>
+      <article class="stat-card amber"><h2>Calculation</h2><strong id="calculationPercent">0%</strong><span>matrix and system progress</span></article>
+      <article class="stat-card violet"><h2>Next Focus</h2><strong id="nextChapter">C1</strong><span id="nextFocusLabel">first unfinished checkpoint</span></article>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div>
+          <h2>Start From Zero</h2>
+          <p>Follow this order. Each stage prepares the tools required by the next one.</p>
+        </div>
+      </div>
+      <div class="roadmap">
+        <article class="roadmap-step"><span>C1 · LOGIC</span><h3>Reason correctly</h3><p>Truth tables, equivalences, implications, proof methods, quantified propositions, and induction.</p></article>
+        <article class="roadmap-step"><span>C2 · MATRICES</span><h3>Calculate reliably</h3><p>Matrix vocabulary, special matrices, transpose, sums, scalar products, and matrix multiplication.</p></article>
+        <article class="roadmap-step"><span>C3 · REDUCTION</span><h3>Reduce and invert</h3><p>Elementary row operations, echelon form, rank, invertibility, determinants, and comatrix.</p></article>
+        <article class="roadmap-step"><span>C4 · SYSTEMS</span><h3>Solve equations</h3><p>Translate systems into AX = B, reduce augmented matrices, parameterize solutions, and apply Cramer.</p></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div>
+          <h2>Your Course PDFs</h2>
+          <p>The checkpoints below were built from these four files.</p>
+        </div>
+      </div>
+      <div class="resource-grid">
+        <article class="resource-card"><strong>C1 · Éléments de logique</strong><p>13 pages · propositions, truth tables, proof methods, quantifiers, and induction.</p><a class="btn small" href="file:///C:/Users/talba/Downloads/logique.pdf" target="_blank" rel="noopener">Open PDF</a></article>
+        <article class="resource-card"><strong>C2/C3 · Calcul matriciel</strong><p>34 pages · matrices, row reduction, rank, inverse, determinant, and comatrix.</p><a class="btn small" href="file:///C:/Users/talba/Downloads/matrices.pdf" target="_blank" rel="noopener">Open PDF</a></article>
+        <article class="resource-card"><strong>C4 · Systèmes linéaires</strong><p>8 pages · AX = B, echelon systems, free variables, general solution, and Cramer.</p><a class="btn small" href="file:///C:/Users/talba/Downloads/systemes.pdf" target="_blank" rel="noopener">Open PDF</a></article>
+        <article class="resource-card"><strong>TD · Exercices corrigés</strong><p>35 pages · 10 logic exercises, 12 matrix exercises, and 5 linear-system exercises with solutions.</p><a class="btn small" href="file:///C:/Users/talba/Downloads/tdalg.pdf" target="_blank" rel="noopener">Open PDF</a></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div>
+          <h2>Fast Exam Revision</h2>
+          <p>Memorize these rules, then prove that you can apply them in the TD drills.</p>
+        </div>
+      </div>
+      <div class="quick-grid">
+        <article class="quick-card"><h3>Logic Rules</h3><p><code>¬(p ∧ q) ⇔ ¬p ∨ ¬q</code><code>¬(p ∨ q) ⇔ ¬p ∧ ¬q</code><code>p ⇒ q ⇔ ¬p ∨ q</code><code>p ⇒ q ⇔ ¬q ⇒ ¬p</code></p></article>
+        <article class="quick-card"><h3>Quantifier Negation</h3><p><code>¬(∀x, p(x)) ⇔ ∃x, ¬p(x)</code><code>¬(∃x, p(x)) ⇔ ∀x, ¬p(x)</code> Keep the domain unchanged.</p></article>
+        <article class="quick-card"><h3>Row Operations</h3><p><code>Li ← δLi</code><code>Li ← Li + λLj</code><code>Li ↔ Lj</code> Use them to calculate <code>ref(A)</code>, <code>rg(A)</code>, and <code>A⁻¹</code>.</p></article>
+        <article class="quick-card"><h3>Determinant and Cramer</h3><p><code>det(AB)=det(A)det(B)</code><code>det(A)≠0 ⇔ A invertible</code><code>xj=Δj/Δ</code> for a Cramer system.</p></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div>
+          <h2>Learning Checkpoints</h2>
+          <p>Open the simplified lesson inside a card before changing its status.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Search implication, quantifier, matrix, rank, determinant, Cramer">
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="not-started">Not started</option>
+          <option value="watched">Watched / read</option>
+          <option value="practiced">Practiced</option>
+          <option value="mastered">Mastered</option>
+        </select>
+        <select id="typeFilter" aria-label="Filter by type">
+          <option value="all">All topic types</option>
+          <option value="foundation">Foundation</option>
+          <option value="practical">Practical</option>
+          <option value="exam">Exam knowledge</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+      <nav class="tabs" id="chapterTabs" aria-label="Chapters"></nav>
+    </section>
+
+    <div class="content-grid">
+      <section>
+        <div class="topic-list" id="topicList"></div>
+        <div class="exercise-list" id="exerciseList"></div>
+      </section>
+      <aside class="side-stack">
+        <section class="side-panel"><h2>Next To Learn</h2><ol id="nextList"></ol></section>
+        <section class="side-panel">
+          <h2>Exam Mastery Check</h2>
+          <ul>
+            <li>Build a truth table and negate nested quantifiers without notes.</li>
+            <li>Multiply compatible matrices without mixing rows and columns.</li>
+            <li>Reduce a matrix, identify pivots, and give its rank.</li>
+            <li>Calculate a 3×3 determinant and track row-operation effects.</li>
+            <li>Solve AX = B with reduction and solve a Cramer system.</li>
+          </ul>
+        </section>
+        <section class="side-panel"><h2>Learned So Far</h2><ul id="learnedList"></ul></section>
+        <section class="side-panel">
+          <h2>Revision Log</h2>
+          <form class="note-form" id="noteForm">
+            <textarea id="noteInput" placeholder="Example: Solved TD matrix exercise 2.8; determinant row-swap signs still need practice."></textarea>
+            <button class="btn primary small" type="submit">Add Log</button>
+          </form>
+        </section>
+        <section class="side-panel"><h2>Recent Logs</h2><ul id="activityList"></ul></section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "algebra-exam-progress-tracker-v1";
+    const statusLabels = {
+      "not-started": "Not started",
+      watched: "Watched / read",
+      practiced: "Practiced",
+      mastered: "Mastered"
+    };
+    const statusWeights = { "not-started": 0, watched: 0.3, practiced: 0.7, mastered: 1 };
+
+    const topics = [
+      topic("c1-propositions", "C1", "Logic", "Proposition, property, tautology, contradiction", "foundation", "logic", "Distinguish a sentence with a fixed truth value from a property depending on an unknown.", "logique.pdf pages 3-4", ["proposition", "propriété", "tautologie", "contradiction"], ["A proposition has a definite truth value: true or false.", "A property depends on one or more variables, so its truth value is not fixed until values are supplied.", "In your course vocabulary, a true proposition is a tautology and a false proposition is a contradiction."], "Classify five mathematical sentences and justify every answer."),
+      topic("c1-operators", "C1", "Logic", "Negation, equivalence, conjunction, and disjunction", "practical", "logic", "Read the four basic logical operators and construct their truth tables.", "logique.pdf pages 5-6", ["¬p", "p ⇔ q", "p ∧ q", "p ∨ q", "table de vérité"], ["¬p reverses the truth value.", "p ⇔ q is true when p and q have the same truth value.", "p ∧ q is true only when both propositions are true.", "p ∨ q is false only when both propositions are false."], "Rebuild the four truth tables from memory."),
+      topic("c1-implication", "C1", "Logic", "Implication and contrapositive", "practical", "logic", "Understand exactly when p ⇒ q is false and use its equivalent forms.", "logique.pdf page 7", ["p ⇒ q", "¬p ∨ q", "¬q ⇒ ¬p", "contraposée"], ["p ⇒ q is false only when p is true and q is false.", "The useful rewrite is p ⇒ q ⇔ ¬p ∨ q.", "The contrapositive of p ⇒ q is ¬q ⇒ ¬p.", "An implication and its contrapositive are equivalent."], "Write the truth table and give the contrapositive of three implications."),
+      topic("c1-demorgan", "C1", "Logic", "De Morgan laws and distributivity", "exam", "logic", "Transform logical formulas without changing their truth values.", "logique.pdf pages 6-7", ["De Morgan", "distributivité", "¬(p ∧ q)", "¬(p ∨ q)"], ["Negating a conjunction produces a disjunction of negations.", "Negating a disjunction produces a conjunction of negations.", "Logical ∧ and ∨ satisfy distributive rules similar to multiplication and addition."], "Simplify two nested logical formulas and verify them with truth tables."),
+      topic("c1-proof-methods", "C1", "Logic", "Direct proof, contraposition, and contradiction", "exam", "logic", "Choose a suitable proof strategy for an implication.", "logique.pdf pages 8-9", ["raisonnement direct", "contraposition", "absurde"], ["Direct proof: suppose p and derive q.", "Contraposition: suppose ¬q and derive ¬p.", "Contradiction: suppose the statement is false and derive an impossibility.", "Write the assumptions explicitly before calculating."], "Prove one implication with each of the three methods."),
+      topic("c1-quantifiers", "C1", "Logic", "Universal and existential quantifiers", "foundation", "logic", "Read and write propositions using ∀ and ∃.", "logique.pdf page 10", ["∀", "∃", "pour tout", "il existe", "domain"], ["∀ means for every element in the specified domain.", "∃ means that at least one element exists in the specified domain.", "The domain is part of the statement and must not be silently changed."], "Translate four sentences between French and mathematical notation."),
+      topic("c1-quantifier-order", "C1", "Logic", "Quantifier order and interversion", "exam", "logic", "Know when quantifiers may be exchanged and when the meaning changes.", "logique.pdf page 11", ["∀x ∃y", "∃y ∀x", "interversion"], ["Two consecutive quantifiers of the same type can be exchanged.", "Exchanging ∀ and ∃ generally changes the meaning.", "∀x ∃y does not generally mean ∃y ∀x."], "Give one example where swapping ∀ and ∃ changes a true statement into a false statement."),
+      topic("c1-quantifier-negation", "C1", "Logic", "Negate quantified propositions", "practical", "logic", "Negate nested quantified propositions correctly.", "logique.pdf page 12", ["¬∀", "¬∃", "quantificateur", "negation"], ["Negating ∀ changes it to ∃ and negates the property.", "Negating ∃ changes it to ∀ and negates the property.", "For nested quantifiers, reverse every quantifier in order.", "Keep the domain unchanged."], "Negate five propositions, including one with three nested quantifiers."),
+      topic("c1-induction", "C1", "Logic", "Proof by induction", "practical", "logic", "Prove a statement for all integers starting from a base case.", "logique.pdf page 13", ["récurrence", "initialisation", "hérédité", "p(n+1)"], ["First prove the base case p(a).", "Then assume p(n) for an arbitrary n ≥ a.", "Use that assumption to prove p(n+1).", "Conclude that p(n) is true for all n ≥ a."], "Write a complete induction proof with the base case, hypothesis, step, and conclusion."),
+
+      topic("c2-definition", "C2", "Matrices", "Matrix dimensions, coefficients, rows, and columns", "foundation", "calculation", "Read the type (m,n) of a matrix and locate coefficients precisely.", "matrices.pdf pages 3-5", ["M(m,n)", "A(i,j)", "ligne", "colonne", "[A,B]"], ["A matrix of type (m,n) has m rows and n columns.", "A(i,j) is the coefficient in row i and column j.", "Rows and columns can be extracted individually.", "[A,B] joins matrices with the same number of rows side by side."], "Given three matrices, state each type and locate requested coefficients."),
+      topic("c2-special", "C2", "Matrices", "Zero, triangular, diagonal, and identity matrices", "foundation", "calculation", "Recognize the special matrices used throughout the course.", "matrices.pdf page 4", ["Θ", "triangulaire", "diagonale", "Iₙ"], ["A zero matrix contains only zeros.", "An upper triangular matrix has zeros below the diagonal.", "A lower triangular matrix has zeros above the diagonal.", "A diagonal matrix is both upper and lower triangular.", "The identity matrix has diagonal values equal to 1 and all other values equal to 0."], "Classify six matrices and write I₂, I₃, and Θ₃,₂."),
+      topic("c2-transpose", "C2", "Matrices", "Transpose and symmetric matrices", "practical", "calculation", "Swap rows and columns and recognize symmetric matrices.", "matrices.pdf page 6", ["Aᵀ", "symétrique", "(Aᵀ)ᵀ", "(AB)ᵀ"], ["The transpose Aᵀ swaps rows and columns.", "A matrix is symmetric when Aᵀ = A.", "Transposing twice returns the original matrix.", "The transpose of a product reverses order: (AB)ᵀ = BᵀAᵀ."], "Calculate two transposes and decide whether three square matrices are symmetric."),
+      topic("c2-linear-operations", "C2", "Matrices", "Matrix addition and scalar multiplication", "practical", "calculation", "Add compatible matrices and multiply every coefficient by a scalar.", "matrices.pdf page 7", ["A+B", "λA", "same type", "scalaire"], ["Matrices can be added only when they have the same dimensions.", "Addition is coefficient by coefficient.", "For λA, multiply every coefficient of A by λ."], "Calculate two sums and one linear combination such as 2A - 3B."),
+      topic("c2-product", "C2", "Matrices", "Matrix multiplication", "practical", "calculation", "Multiply a row from A by a column from B while checking dimensions first.", "matrices.pdf page 11", ["AB", "row × column", "(m,n)(n,p)=(m,p)", "non commutatif"], ["AB is defined when the column count of A equals the row count of B.", "If A is (m,n) and B is (n,p), then AB is (m,p).", "Each coefficient is a row-column dot product.", "Usually AB ≠ BA."], "Calculate two valid products and explain why one incompatible product is impossible."),
+      topic("c2-elementary-matrices", "C2", "Matrices", "Elementary, transvection, and dilation matrices", "exam", "calculation", "Recognize the elementary matrices introduced before row reduction.", "matrices.pdf page 8", ["Eₙ(i,j)", "transvection", "dilatation", "élémentaire"], ["An elementary matrix has one coefficient equal to 1 and every other coefficient equal to 0.", "Transvection and dilation matrices encode particular elementary transformations.", "These definitions prepare row-operation calculations."], "Write one elementary matrix E₃(2,1) and recognize two special matrices."),
+
+      topic("c3-row-operations", "C3", "Reduction", "Elementary row operations", "practical", "calculation", "Use the three allowed row operations cleanly.", "matrices.pdf pages 12-14", ["Li ← δLi", "Li ← Li + λLj", "Li ↔ Lj", "ligne-équivalent"], ["Dilation multiplies one row by a nonzero scalar.", "Transvection adds a multiple of another row.", "Exchange swaps two rows.", "Matrices connected by a sequence of these operations are row-equivalent."], "Apply all three operations to one matrix and write every intermediate matrix."),
+      topic("c3-ref-rank", "C3", "Reduction", "Reduced echelon form, pivots, and rank", "practical", "calculation", "Reduce a matrix, identify its pivots, and read its rank.", "matrices.pdf pages 9-10, 15, 21-23", ["ref(A)", "pivot", "rang", "rg(A)", "échelonnement"], ["Every matrix has a unique reduced echelon form ref(A).", "A pivot is a leading 1 in a pivot column of the reduced form.", "The rank rg(A) is the number of pivots.", "Reducing the matrix preserves the information needed to solve linear systems."], "Reduce a 3×4 matrix manually, circle each pivot, and give its rank."),
+      topic("c3-inverse", "C3", "Reduction", "Invertibility and inverse calculation", "practical", "calculation", "Test whether a square matrix is invertible and calculate its inverse with an augmented matrix.", "matrices.pdf pages 24-25", ["A⁻¹", "rg(A)=n", "[A,I]", "[I,A⁻¹]"], ["A square matrix A of order n is invertible when rg(A)=n.", "If A is invertible, there is a unique A⁻¹ satisfying AA⁻¹=A⁻¹A=I.", "To calculate it, reduce [A,I]. If the left side becomes I, the right side is A⁻¹."], "Calculate the inverse of one 2×2 or 3×3 matrix with row operations and verify AA⁻¹=I."),
+      topic("c3-determinant", "C3", "Reduction", "Determinant by expansion and Sarrus", "practical", "calculation", "Calculate determinants of square matrices using the appropriate method.", "matrices.pdf pages 26-28", ["det(A)", "|A|", "cofacteur", "Sarrus"], ["The determinant is defined for square matrices.", "For order 2, use ad-bc.", "For order 3, you may expand by cofactors or apply the Sarrus rule.", "For larger matrices, choose a row or column with many zeros when expanding."], "Calculate a 2×2 and two 3×3 determinants without notes."),
+      topic("c3-det-properties", "C3", "Reduction", "Determinant properties and row-operation effects", "exam", "calculation", "Use determinant rules to simplify calculations and avoid sign mistakes.", "matrices.pdf pages 29-33", ["det(AB)", "det(Aᵀ)", "swap sign", "transvection unchanged"], ["det(Aᵀ)=det(A).", "det(AB)=det(A)det(B).", "Swapping two rows multiplies the determinant by -1.", "Multiplying one row by δ multiplies the determinant by δ.", "Adding a multiple of one row to another row does not change the determinant.", "A matrix is invertible exactly when det(A)≠0."], "Compute one 4×4 determinant using row operations and annotate every determinant change."),
+      topic("c3-comatrix", "C3", "Reduction", "Cofactors and comatrix", "advanced", "calculation", "Construct cofactors and the comatrix of a square matrix.", "matrices.pdf page 34", ["cofacteur", "com(A)", "minor", "(-1)^(i+j)"], ["Remove row i and column j to form the minor matrix.", "The cofactor includes the alternating sign (-1)^(i+j).", "The comatrix collects all cofactors in their corresponding positions."], "Build the complete comatrix of one 3×3 matrix."),
+
+      topic("c4-model", "C4", "Systems", "Linear-system model AX = B", "foundation", "calculation", "Translate equations into matrix form and recognize the possible solution-set shapes.", "systemes.pdf pages 3-4", ["AX=B", "coefficients", "inconnues", "solution set"], ["A linear system is represented by A of type (m,n), unknown vector X, and column B.", "Its solution set may be empty, contain one vector, or contain infinitely many vectors.", "Equivalent systems have the same solution set."], "Translate two systems into AX=B and identify A, X, and B."),
+      topic("c4-echelon-system", "C4", "Systems", "Solve an echelon system", "practical", "calculation", "Use pivots to separate principal unknowns from free unknowns.", "systemes.pdf page 5", ["inconnues principales", "inconnues auxiliaires", "pivot", "paramètre"], ["Pivot variables are principal unknowns.", "Other variables are auxiliary or free unknowns.", "Give parameters to free variables, then express principal variables in terms of them.", "An inconsistent augmented row means that the solution set is empty."], "Solve one echelon system with free variables and write the parametric solution set."),
+      topic("c4-general-system", "C4", "Systems", "Solve a general system by reducing [A,B]", "practical", "calculation", "Reduce the augmented matrix and solve the resulting equivalent echelon system.", "systemes.pdf page 6", ["[A,B]", "ref([A,B])", "système équivalent", "solution"], ["Build the augmented matrix [A,B].", "Reduce it using elementary row operations.", "Separate the reduced result into [C,D].", "Solve the equivalent echelon system CX=D."], "Solve a 3-equation system from start to finish and verify your solution."),
+      topic("c4-cramer", "C4", "Systems", "Cramer systems and determinant formulas", "exam", "calculation", "Recognize an invertible square system and solve it using Δ and Δj.", "systemes.pdf pages 7-8", ["Cramer", "Δ", "Δj", "xj=Δj/Δ"], ["AX=B is a Cramer system when A is square and invertible.", "Compute Δ=det(A). If Δ≠0, the system has a unique solution.", "Replace column j of A with B to calculate Δj.", "Then xj=Δj/Δ."], "Solve one 2×2 and one 3×3 Cramer system without looking at the PDF.")
+    ];
+
+    const exercises = [
+      exercise("lab-c1-truth", "TD Logic · Truth tables and equivalences", "Use the corrected logic series without reading solutions first.", ["Solve tdalg.pdf exercises 1.1 to 1.8.", "Build every required truth table neatly.", "For each missed equivalence, identify the exact row that disproves your attempt.", "Only then compare with solutions on pages 4 to 8."]),
+      exercise("lab-c1-quantifiers", "TD Logic · Quantifiers and induction", "Finish the logic chapter with quantified statements and complete proofs.", ["Solve tdalg.pdf exercises 1.9 and 1.10.", "Write the negation of every quantified statement by changing quantifiers one by one.", "Write induction proofs with initialization, hypothesis, heredity, and conclusion.", "Compare with solutions on page 9."]),
+      exercise("lab-c2-basics", "TD Matrices · Basic calculations", "Become reliable with dimensions, transposes, sums, scalar products, and products.", ["Solve tdalg.pdf exercises 2.1 to 2.7.", "Check matrix dimensions before every multiplication.", "For each error, label whether it came from dimensions, arithmetic, or row-column order.", "Compare with solutions on pages 14 to 18."]),
+      exercise("lab-c3-reduction", "TD Matrices · Reduction, rank, and inverse", "Use row operations until they become mechanical.", ["Solve tdalg.pdf exercises 2.8 to 2.10.", "Write each row operation beside the resulting matrix.", "Circle pivots and state ranks explicitly.", "Compare with solutions on pages 19 to 24."]),
+      exercise("lab-c3-determinant", "TD Matrices · Determinants", "Apply determinant methods without losing factors or signs.", ["Solve tdalg.pdf exercises 2.11 and 2.12.", "Use Sarrus for order 3 and row-operation rules for larger cases.", "Annotate every row swap, dilation, and transvection effect.", "Compare with solutions on pages 24 to 25."]),
+      exercise("lab-c4-systems", "TD Systems · Complete solution methods", "Solve systems with reduction and Cramer after mastering the matrix tools.", ["Solve tdalg.pdf exercises 3.1 to 3.5.", "Write AX=B and [A,B] before reducing.", "Separate pivot variables from free variables when needed.", "Use Cramer only when det(A)≠0.", "Compare with solutions on pages 29 to 35."]),
+      exercise("lab-exam-simulation", "Exam Simulation · Mixed algebra session", "Test whether the knowledge is usable under exam conditions.", ["Set a timer and close all PDFs.", "Solve one truth-table problem, one quantified-negation problem, one matrix product, one reduction with rank, one determinant, and one linear system.", "Open the PDFs only after finishing.", "Record every weak point in the revision log and move the corresponding checkpoint back to Practiced if necessary."])
+    ];
+
+    let state = loadState();
+    let activeChapter = "all";
+
+    const els = {
+      topicList: document.getElementById("topicList"),
+      exerciseList: document.getElementById("exerciseList"),
+      chapterTabs: document.getElementById("chapterTabs"),
+      searchInput: document.getElementById("searchInput"),
+      statusFilter: document.getElementById("statusFilter"),
+      typeFilter: document.getElementById("typeFilter"),
+      overallPercent: document.getElementById("overallPercent"),
+      overallText: document.getElementById("overallText"),
+      progressRing: document.getElementById("progressRing"),
+      masteredCount: document.getElementById("masteredCount"),
+      logicPercent: document.getElementById("logicPercent"),
+      calculationPercent: document.getElementById("calculationPercent"),
+      nextChapter: document.getElementById("nextChapter"),
+      nextFocusLabel: document.getElementById("nextFocusLabel"),
+      nextList: document.getElementById("nextList"),
+      learnedList: document.getElementById("learnedList"),
+      activityList: document.getElementById("activityList"),
+      noteForm: document.getElementById("noteForm"),
+      noteInput: document.getElementById("noteInput"),
+      importBtn: document.getElementById("importBtn"),
+      importFileInput: document.getElementById("importFileInput"),
+      exportBtn: document.getElementById("exportBtn"),
+      saveWorkBtn: document.getElementById("saveWorkBtn"),
+      restoreWorkBtn: document.getElementById("restoreWorkBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    init();
+
+    function topic(id, chapter, chapterName, title, type, area, summary, source, tags, points, mastery) {
+      return { id, chapter, chapterName, title, type, area, summary, source, tags, points, mastery };
+    }
+
+    function exercise(id, title, summary, steps) {
+      return { id, chapter: "LAB", chapterName: "TD Drills", title, summary, steps, type: "practical", area: "calculation", tags: ["TD", "exam", "solve without notes"] };
+    }
+
+    function init() {
+      renderTabs();
+      bindEvents();
+      render();
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return freshState();
+      try {
+        const parsed = JSON.parse(saved);
+        return {
+          statuses: { ...defaultStatuses(), ...(parsed.statuses || {}) },
+          notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+          lastSavedWork: normalizeSnapshot(parsed.lastSavedWork)
+        };
+      } catch (error) {
+        return freshState();
+      }
+    }
+
+    function freshState() { return { statuses: defaultStatuses(), notes: [], lastSavedWork: null }; }
+
+    function defaultStatuses() {
+      const statuses = {};
+      allItems().forEach((item) => { statuses[item.id] = "not-started"; });
+      return statuses;
+    }
+
+    function allItems() { return [...topics, ...exercises]; }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function bindEvents() {
+      [els.searchInput, els.statusFilter, els.typeFilter].forEach((el) => el.addEventListener("input", render));
+
+      els.noteForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = els.noteInput.value.trim();
+        if (!text) return;
+        state.notes.unshift({ id: Date.now(), text, date: new Date().toLocaleString() });
+        els.noteInput.value = "";
+        saveState();
+        renderActivity();
+        showToast("Revision log saved locally.");
+      });
+
+      els.saveWorkBtn.addEventListener("click", () => {
+        state.lastSavedWork = createSnapshot();
+        saveState();
+        showToast("Current progress saved and backed up.");
+      });
+
+      els.restoreWorkBtn.addEventListener("click", () => {
+        if (!state.lastSavedWork) return showToast("No saved work backup yet.");
+        state.statuses = { ...defaultStatuses(), ...state.lastSavedWork.statuses };
+        state.notes = Array.isArray(state.lastSavedWork.notes) ? [...state.lastSavedWork.notes] : [];
+        saveState();
+        render();
+        showToast("Last saved work restored.");
+      });
+
+      els.resetBtn.addEventListener("click", () => {
+        if (!confirm("Reset all saved Algebra progress on this device?")) return;
+        state = freshState();
+        saveState();
+        render();
+        showToast("Progress reset to zero.");
+      });
+
+      els.exportBtn.addEventListener("click", () => {
+        saveState();
+        const payload = JSON.stringify({ app: "Algebra Exam Progress Tracker", exportedAt: new Date().toISOString(), state }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `algebra-exam-progress-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast("Progress exported as a JSON file.");
+      });
+
+      els.importBtn.addEventListener("click", () => els.importFileInput.click());
+      els.importFileInput.addEventListener("change", async () => {
+        const file = els.importFileInput.files && els.importFileInput.files[0];
+        els.importFileInput.value = "";
+        if (!file) return;
+        try {
+          const imported = normalizeImportedState(JSON.parse(await file.text()));
+          if (!imported) return showToast("Import failed: invalid progress file.");
+          state = imported;
+          saveState();
+          render();
+          showToast("Progress imported successfully.");
+        } catch (error) {
+          showToast("Import failed: invalid JSON file.");
+        }
+      });
+    }
+
+    function normalizeImportedState(imported) {
+      const raw = imported && imported.state ? imported.state : imported;
+      if (!raw || typeof raw !== "object" || typeof raw.statuses !== "object") return null;
+      return {
+        statuses: normalizedStatuses(raw.statuses),
+        notes: normalizeNotes(raw.notes),
+        lastSavedWork: normalizeSnapshot(raw.lastSavedWork)
+      };
+    }
+
+    function normalizedStatuses(rawStatuses) {
+      const statuses = defaultStatuses();
+      allItems().forEach((item) => {
+        if (Object.prototype.hasOwnProperty.call(statusLabels, rawStatuses[item.id])) statuses[item.id] = rawStatuses[item.id];
+      });
+      return statuses;
+    }
+
+    function normalizeNotes(notes) {
+      return Array.isArray(notes)
+        ? notes.filter((note) => note && typeof note.text === "string").map((note) => ({ id: note.id || Date.now(), text: note.text, date: note.date || new Date().toLocaleString() }))
+        : [];
+    }
+
+    function createSnapshot() { return { savedAt: new Date().toISOString(), statuses: { ...state.statuses }, notes: [...state.notes] }; }
+
+    function normalizeSnapshot(snapshot) {
+      if (!snapshot || typeof snapshot !== "object" || typeof snapshot.statuses !== "object") return null;
+      return { savedAt: snapshot.savedAt || new Date().toISOString(), statuses: normalizedStatuses(snapshot.statuses), notes: normalizeNotes(snapshot.notes) };
+    }
+
+    function renderTabs() {
+      const chapters = [
+        { id: "all", label: "All Topics" },
+        ...Array.from(new Map(topics.map((item) => [item.chapter, item.chapterName])).entries()).map(([id, name]) => ({ id, label: `${id} ${name}` })),
+        { id: "LAB", label: "TD / Exam Drills" }
+      ];
+      els.chapterTabs.innerHTML = "";
+      chapters.forEach((chapter) => {
+        const button = document.createElement("button");
+        button.className = "tab" + (chapter.id === activeChapter ? " active" : "");
+        button.type = "button";
+        button.textContent = chapter.label;
+        button.addEventListener("click", () => {
+          activeChapter = chapter.id;
+          renderTabs();
+          render();
+        });
+        els.chapterTabs.appendChild(button);
+      });
+    }
+
+    function render() {
+      renderStats();
+      renderTopics();
+      renderExercises();
+      renderSidebars();
+      renderActivity();
+    }
+
+    function renderStats() {
+      const items = allItems();
+      const total = items.reduce((sum, item) => sum + statusWeights[state.statuses[item.id]], 0);
+      const percent = Math.round((total / items.length) * 100);
+      const mastered = items.filter((item) => state.statuses[item.id] === "mastered").length;
+      const logic = items.filter((item) => item.area === "logic");
+      const calculation = items.filter((item) => item.area === "calculation");
+      const logicTotal = logic.reduce((sum, item) => sum + statusWeights[state.statuses[item.id]], 0);
+      const calculationTotal = calculation.reduce((sum, item) => sum + statusWeights[state.statuses[item.id]], 0);
+      const next = items.find((item) => state.statuses[item.id] !== "mastered") || items[0];
+      els.overallPercent.textContent = `${percent}%`;
+      els.overallText.textContent = `${weightedDone(total)} of ${items.length} checkpoints weighted complete`;
+      els.progressRing.style.setProperty("--progress", `${percent * 3.6}deg`);
+      els.masteredCount.textContent = mastered;
+      els.logicPercent.textContent = `${Math.round((logicTotal / logic.length) * 100)}%`;
+      els.calculationPercent.textContent = `${Math.round((calculationTotal / calculation.length) * 100)}%`;
+      els.nextChapter.textContent = next.chapter;
+      els.nextFocusLabel.textContent = next.title;
+    }
+
+    function renderTopics() {
+      els.topicList.classList.toggle("hidden", activeChapter === "LAB");
+      els.topicList.innerHTML = "";
+      if (activeChapter === "LAB") return;
+      const filtered = filterItems(topics);
+      if (!filtered.length) return els.topicList.appendChild(empty("No learning checkpoints match the current filters."));
+      filtered.forEach((item) => els.topicList.appendChild(topicCard(item)));
+    }
+
+    function renderExercises() {
+      els.exerciseList.classList.toggle("visible", activeChapter === "LAB");
+      els.exerciseList.innerHTML = "";
+      if (activeChapter !== "LAB") return;
+      const filtered = filterItems(exercises);
+      if (!filtered.length) return els.exerciseList.appendChild(empty("No drills match the current filters."));
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "exercise-card";
+        card.innerHTML = `<div class="topic-title"><h3>${escapeHtml(item.title)}</h3><span class="pill practical">practical</span></div><p>${escapeHtml(item.summary)}</p><ol>${item.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>`;
+        const controls = document.createElement("div");
+        controls.className = "topic-actions";
+        controls.append(createStatusSelect(item), miniProgress(state.statuses[item.id]));
+        card.appendChild(controls);
+        els.exerciseList.appendChild(card);
+      });
+    }
+
+    function topicCard(item) {
+      const status = state.statuses[item.id];
+      const article = document.createElement("article");
+      article.className = `topic-card ${status}`;
+      article.innerHTML = `
+        <div class="chapter-badge">${escapeHtml(item.chapter)}</div>
+        <div>
+          <div class="topic-title"><h3>${escapeHtml(item.title)}</h3><span class="pill ${escapeHtml(item.type)}">${escapeHtml(item.type)}</span></div>
+          <p>${escapeHtml(item.summary)}</p>
+          <span class="source">PDF source: ${escapeHtml(item.source)}</span>
+          <div class="tag-row">${item.tags.map((tag) => `<code>${escapeHtml(tag)}</code>`).join("")}</div>
+          <details>
+            <summary>Simplified lesson and mastery check</summary>
+            <div class="lesson">
+              <ul>${item.points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
+              <div class="master-check">To mark Mastered: ${escapeHtml(item.mastery)}</div>
+            </div>
+          </details>
+        </div>`;
+      const controls = document.createElement("div");
+      controls.className = "topic-actions";
+      controls.append(createStatusSelect(item), miniProgress(status));
+      article.appendChild(controls);
+      return article;
+    }
+
+    function createStatusSelect(item) {
+      const select = document.createElement("select");
+      select.className = "status-select";
+      select.setAttribute("aria-label", `Status for ${item.title}`);
+      Object.entries(statusLabels).forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        option.selected = state.statuses[item.id] === value;
+        select.appendChild(option);
+      });
+      select.addEventListener("change", () => {
+        state.statuses[item.id] = select.value;
+        saveState();
+        render();
+        showToast(`${item.title}: ${statusLabels[select.value]}`);
+      });
+      return select;
+    }
+
+    function miniProgress(status) {
+      const progress = document.createElement("div");
+      progress.className = "mini-progress";
+      progress.innerHTML = `<span style="width:${statusWeights[status] * 100}%"></span>`;
+      return progress;
+    }
+
+    function filterItems(items) {
+      const query = els.searchInput.value.trim().toLowerCase();
+      const status = els.statusFilter.value;
+      const type = els.typeFilter.value;
+      return items.filter((item) => {
+        const matchesChapter = activeChapter === "all" || item.chapter === activeChapter;
+        const matchesStatus = status === "all" || state.statuses[item.id] === status;
+        const matchesType = type === "all" || item.type === type;
+        const haystack = [item.chapter, item.chapterName, item.title, item.summary, item.type, ...(item.tags || []), ...(item.points || []), ...(item.steps || [])].join(" ").toLowerCase();
+        return matchesChapter && matchesStatus && matchesType && (!query || haystack.includes(query));
+      });
+    }
+
+    function renderSidebars() {
+      const items = allItems();
+      const next = items.filter((item) => state.statuses[item.id] !== "mastered").slice(0, 6);
+      const learned = items.filter((item) => ["practiced", "mastered"].includes(state.statuses[item.id])).slice(0, 8);
+      els.nextList.innerHTML = next.length ? next.map((item) => `<li><strong>${escapeHtml(item.chapter)}</strong> ${escapeHtml(item.title)}</li>`).join("") : "<li>All checkpoints are mastered.</li>";
+      els.learnedList.innerHTML = learned.length ? learned.map((item) => `<li>${escapeHtml(item.title)}</li>`).join("") : "<li>Mark practiced topics to build this list.</li>";
+    }
+
+    function renderActivity() {
+      els.activityList.innerHTML = "";
+      if (!state.notes.length) return els.activityList.appendChild(listItem("No revision logs yet."));
+      state.notes.slice(0, 6).forEach((note) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${escapeHtml(note.date)}</strong><br>${escapeHtml(note.text)}`;
+        els.activityList.appendChild(li);
+      });
+    }
+
+    function empty(text) {
+      const node = document.createElement("div");
+      node.className = "empty";
+      node.textContent = text;
+      return node;
+    }
+
+    function listItem(text) { const li = document.createElement("li"); li.textContent = text; return li; }
+    function weightedDone(value) { return Number.isInteger(value) ? String(value) : value.toFixed(1); }
+    function escapeHtml(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+  </script>
+</body>
+</html>
